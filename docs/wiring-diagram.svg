@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 770" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="t">MASAR wiring diagram</title>
+  <desc id="d">Browser to ESP32 over Bluetooth Low Energy; ESP32 to Arduino Uno over UART with a 1k/2k voltage divider on the Uno TX line; Uno to an L298N motor driver and two HC-SR04 sensors; the motor battery feeds the driver through a fuse and a kill switch; all grounds are common.</desc>
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #15343c; stroke-width: 2; }
+      .title { font-size: 17px; font-weight: 800; fill: #15343c; }
+      .sub { font-size: 12px; fill: #61747a; }
+      .pin { font-size: 12px; font-weight: 700; fill: #15343c; }
+      .note { font-size: 12px; fill: #15343c; }
+      .sig { stroke: #176b63; stroke-width: 2.5; fill: none; }
+      .pwr { stroke: #b63d46; stroke-width: 3; fill: none; }
+      .gnd { stroke: #333; stroke-width: 3; fill: none; stroke-dasharray: 8 5; }
+      .ble { stroke: #d7a75b; stroke-width: 3; fill: none; stroke-dasharray: 3 6; stroke-linecap: round; }
+      .warn { fill: #fff6e5; stroke: #d7a75b; stroke-width: 1.5; }
+      .part { fill: #f7faf8; stroke: #15343c; stroke-width: 1.8; }
+      .legend { font-size: 12px; fill: #15343c; }
+    </style>
+  </defs>
+  <rect width="1100" height="770" fill="#f2f6f4"/>
+
+  <!-- Browser + BLE -->
+  <rect class="box" x="30" y="40" width="220" height="86" rx="12"/>
+  <text class="title" x="48" y="72">Browser</text>
+  <text class="sub" x="48" y="92">Chrome / Edge on HTTPS</text>
+  <text class="sub" x="48" y="109">or localhost</text>
+  <path class="ble" d="M250 83 H330"/>
+  <text class="sub" x="290" y="72" text-anchor="middle">BLE · NUS</text>
+
+  <!-- ESP32 -->
+  <rect class="box" x="330" y="30" width="230" height="130" rx="12"/>
+  <text class="title" x="348" y="62">ESP32 bridge</text>
+  <text class="sub" x="348" y="82">Bluetooth ↔ UART only.</text>
+  <text class="sub" x="348" y="98">It does NOT drive motors.</text>
+  <text class="pin" x="370" y="148" text-anchor="middle">TX2 (17)</text>
+  <text class="pin" x="445" y="148" text-anchor="middle">RX2 (16)</text>
+  <text class="pin" x="540" y="148" text-anchor="middle">GND</text>
+
+  <!-- UART between boards -->
+  <path class="sig" d="M370 160 V250"/>
+  <path class="sig" d="M445 160 V250"/>
+  <path class="gnd" d="M540 160 V250"/>
+  <circle cx="445" cy="205" r="4" fill="#176b63"/>
+  <rect class="part" x="433" y="222" width="24" height="22" rx="3"/>
+  <text class="pin" x="425" y="238" text-anchor="end">1 kΩ</text>
+  <path class="sig" d="M445 205 H480 V214"/>
+  <rect class="part" x="468" y="214" width="24" height="22" rx="3"/>
+  <text class="pin" x="498" y="230">2 kΩ</text>
+  <path class="sig" d="M480 236 V244 H540"/>
+  <rect class="warn" x="600" y="46" width="250" height="62" rx="8"/>
+  <text class="note" x="612" y="67">Uno TX is 5 V but ESP32 pins are 3.3 V:</text>
+  <text class="note" x="612" y="83">the 1 kΩ / 2 kΩ divider is required.</text>
+  <text class="note" x="612" y="99">Never wire D3 straight to GPIO16.</text>
+
+  <!-- Uno -->
+  <rect class="box" x="330" y="250" width="230" height="330" rx="12"/>
+  <text class="pin" x="370" y="274" text-anchor="middle">D2 RX</text>
+  <text class="pin" x="445" y="274" text-anchor="middle">D3 TX</text>
+  <text class="pin" x="540" y="274" text-anchor="middle">GND</text>
+  <text class="title" x="425" y="440" text-anchor="middle">Arduino Uno</text>
+  <text class="sub" x="425" y="460" text-anchor="middle">the only motor controller</text>
+  <g class="pin" text-anchor="end">
+    <text x="552" y="294">D5</text><text x="552" y="319">D6</text><text x="552" y="344">D7</text>
+    <text x="552" y="369">D8</text><text x="552" y="394">D9</text><text x="552" y="419">D10</text>
+    <text x="552" y="484">GND</text>
+  </g>
+  <g class="pin" text-anchor="middle">
+    <text x="360" y="566">D4</text><text x="410" y="566">A0</text><text x="490" y="566">A1</text><text x="540" y="566">A2</text>
+  </g>
+
+  <!-- L298N -->
+  <rect class="box" x="700" y="250" width="160" height="330" rx="12"/>
+  <g class="pin">
+    <text x="712" y="294">ENA</text><text x="712" y="319">IN1</text><text x="712" y="344">IN2</text>
+    <text x="712" y="369">IN3</text><text x="712" y="394">IN4</text><text x="712" y="419">ENB</text>
+    <text x="712" y="484">GND</text>
+  </g>
+  <text class="title" x="780" y="530" text-anchor="middle">L298N driver</text>
+  <text class="sub" x="780" y="550" text-anchor="middle">remove the ENA / ENB</text>
+  <text class="sub" x="780" y="566" text-anchor="middle">jumpers from the board</text>
+  <path class="sig" d="M560 290 H700"/><path class="sig" d="M560 315 H700"/><path class="sig" d="M560 340 H700"/>
+  <path class="sig" d="M560 365 H700"/><path class="sig" d="M560 390 H700"/><path class="sig" d="M560 415 H700"/>
+  <path class="gnd" d="M560 480 H700"/>
+
+  <!-- Motors -->
+  <rect class="box" x="940" y="270" width="130" height="64" rx="12"/>
+  <text class="title" x="1005" y="298" text-anchor="middle">Left motors</text>
+  <text class="sub" x="1005" y="316" text-anchor="middle">2 in parallel</text>
+  <rect class="box" x="940" y="350" width="130" height="64" rx="12"/>
+  <text class="title" x="1005" y="378" text-anchor="middle">Right motors</text>
+  <text class="sub" x="1005" y="396" text-anchor="middle">2 in parallel</text>
+  <path class="pwr" d="M860 302 H940"/><text class="pin" x="900" y="294" text-anchor="middle">OUT1/2</text>
+  <path class="pwr" d="M860 382 H940"/><text class="pin" x="900" y="374" text-anchor="middle">OUT3/4</text>
+
+  <!-- Sensors -->
+  <path class="sig" d="M360 580 V640"/><path class="sig" d="M410 580 V640"/>
+  <path class="sig" d="M490 580 V640"/><path class="sig" d="M540 580 V640"/>
+  <rect class="box" x="300" y="640" width="160" height="90" rx="12"/>
+  <text class="title" x="380" y="668" text-anchor="middle">Front HC-SR04</text>
+  <text class="sub" x="380" y="688" text-anchor="middle">TRIG D4 · ECHO A0</text>
+  <text class="sub" x="380" y="706" text-anchor="middle">VCC 5 V · GND</text>
+  <rect class="box" x="470" y="640" width="160" height="90" rx="12"/>
+  <text class="title" x="550" y="668" text-anchor="middle">Rear HC-SR04</text>
+  <text class="sub" x="550" y="688" text-anchor="middle">TRIG A1 · ECHO A2</text>
+  <text class="sub" x="550" y="706" text-anchor="middle">VCC 5 V · GND</text>
+
+  <!-- Battery, fuse, kill switch -->
+  <path class="pwr" d="M830 660 V580"/>
+  <rect class="part" x="815" y="592" width="30" height="18" rx="4"/><text class="pin" x="808" y="606" text-anchor="end">fuse</text>
+  <rect class="part" x="785" y="622" width="90" height="22" rx="4" fill="#ffeaea"/><text class="pin" x="830" y="637" text-anchor="middle">KILL SWITCH</text>
+  <path class="gnd" d="M760 660 V580"/>
+  <text class="pin" x="752" y="652" text-anchor="end">−</text>
+  <text class="pin" x="838" y="655" text-anchor="start" fill="#b63d46">+</text>
+  <rect class="box" x="700" y="660" width="370" height="84" rx="12"/>
+  <text class="title" x="718" y="690">Motor battery</text>
+  <text class="sub" x="718" y="710">sized for the motors' STALL current</text>
+  <text class="sub" x="718" y="728">+ via fuse and kill switch · − to the common ground</text>
+
+  <!-- Legend -->
+  <g transform="translate(30 170)">
+    <rect class="box" x="0" y="0" width="220" height="116" rx="10" stroke-width="1.5"/>
+    <text class="legend" x="14" y="22" font-weight="800">Legend</text>
+    <path class="sig" d="M14 40 H54"/><text class="legend" x="64" y="44">signal</text>
+    <path class="pwr" d="M14 60 H54"/><text class="legend" x="64" y="64">motor power</text>
+    <path class="gnd" d="M14 80 H54"/><text class="legend" x="64" y="84">ground (all common)</text>
+    <path class="ble" d="M14 100 H54"/><text class="legend" x="64" y="104">Bluetooth LE</text>
+  </g>
+</svg>

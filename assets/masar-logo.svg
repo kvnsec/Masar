@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MASAR logo">
+  <rect width="64" height="64" rx="18" fill="#123744"/>
+  <path d="M14 38h36l-4-12H23l-5 7h-4z" fill="#b8f0dc"/>
+  <path d="M24 26h16l4 9H18z" fill="#1f6b68"/>
+  <circle cx="23" cy="43" r="5" fill="#f8fbfa"/><circle cx="43" cy="43" r="5" fill="#f8fbfa"/>
+  <path d="M17 16h30" stroke="#b8f0dc" stroke-width="3" stroke-linecap="round"/>
+</svg>

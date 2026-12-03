@@ -1,0 +1,21 @@
+{
+  "name": "masar",
+  "version": "1.1.0",
+  "description": "Bilingual accessible-mobility prototype: web passenger interface, ESP32 BLE bridge, Arduino Uno motor controller.",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "check": "node --check core.js && node --check i18n.js && node --check app.js && node --check heartbeat-worker.js",
+    "test": "npm run check && node tests/run-all.cjs",
+    "test:e2e": "node tests/e2e.test.cjs",
+    "screenshots": "node tests/e2e.test.cjs --screenshots && node tools/make-demo-gif.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

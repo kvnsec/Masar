@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f3b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="MASAR — an accessible mobility prototype using a bilingual web interface, ESP32 Bluetooth bridge and Arduino-controlled vehicle.">
+  <title>MASAR — Accessible Mobility</title>
+  <link rel="icon" href="assets/masar-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+  <div class="alert-banner" id="alert-banner" role="alert" hidden>
+    <span class="alert-icon" aria-hidden="true">!</span>
+    <span class="alert-text" id="alert-text"></span>
+    <button type="button" class="alert-close" id="alert-close" aria-label="Dismiss alert">×</button>
+  </div>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/masar-logo.svg" alt="" class="brand-mark">
+      <div>
+        <div class="brand-name">MASAR <span class="arabic-brand">مسار</span></div>
+        <div class="brand-tagline" data-i18n="tagline">Mobility Access, Smart Assistance &amp; Routing</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="ariaLanguage">
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+      </div>
+      <button class="button button-outline" id="connect-ble" type="button"><span class="button-icon">⌁</span><span data-i18n="connectBle">Connect ESP32</span></button>
+      <button class="button button-outline secondary-connect" id="connect-usb" type="button"><span class="button-icon">↔</span><span data-i18n="connectUsb">Connect Uno USB</span></button>
+      <button class="button button-quiet" id="disconnect" type="button" disabled data-i18n="disconnect">Disconnect</button>
+    </div>
+  </header>
+
+  <div class="connection-strip" id="connection-strip" role="status" aria-live="polite">
+    <span class="status-dot" id="connection-dot"></span>
+    <strong id="connection-title" data-i18n="offline">Not connected</strong>
+    <span id="connection-detail" data-i18n="connectHint">Connect the ESP32 to control the prototype.</span>
+    <span class="connection-note" data-i18n="httpsNote">Bluetooth requires Chrome or Edge on HTTPS or localhost.</span>
+  </div>
+
+  <main id="main-content" class="page-shell">
+    <section class="panel mode-panel" aria-labelledby="mode-heading">
+      <div class="mode-copy">
+        <p class="eyebrow" data-i18n="modeEyebrow">OPERATION MODE</p>
+        <h2 id="mode-heading" data-i18n="modeTitle">Choose how MASAR runs</h2>
+        <p class="muted small" id="mode-description" data-i18n="demoModeDescription">Demo mode is a screen-only simulation. It never sends movement commands to the vehicle.</p>
+      </div>
+      <div class="mode-actions" role="group" aria-label="Operation mode">
+        <button type="button" class="mode-choice active" id="mode-demo" aria-pressed="true">
+          <strong data-i18n="demoMode">Demo mode</strong><small data-i18n="demoModeShort">Simulate routes and obstacles</small>
+        </button>
+        <button type="button" class="mode-choice" id="mode-real" aria-pressed="false">
+          <strong data-i18n="realMode">Real hardware</strong><small data-i18n="realModeShort">Send commands to connected boards</small>
+        </button>
+      </div>
+      <div class="mode-tools">
+        <span class="mode-status" id="mode-status" role="status" aria-live="polite" data-i18n="demoModeActive">DEMO MODE ACTIVE · HARDWARE MOVEMENT LOCKED</span>
+        <button type="button" class="button button-outline" id="simulate-obstacle" data-i18n="simulateObstacle">Simulate obstacle</button>
+        <button type="button" class="button button-quiet" id="clear-demo-obstacles" data-i18n="clearDemoObstacles">Clear demo obstacles</button>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <aside class="left-column">
+        <section class="panel access-panel" aria-labelledby="access-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="personalise">PERSONALISE</p>
+              <h1 id="access-heading" data-i18n="accessTitle">How can we assist?</h1>
+            </div>
+            <span class="heading-mark" aria-hidden="true">+</span>
+          </div>
+          <p class="muted intro-copy" data-i18n="accessIntro">Choose the support that makes the ride easier to use.</p>
+          <div class="access-list" id="access-list" aria-label="Accessibility preferences" data-i18n-aria="ariaAccess">
+            <button type="button" class="access-option" data-access="wheelchair" aria-pressed="false">
+              <span class="access-icon" aria-hidden="true">♿</span><span><strong data-i18n="wheelchair">Wheelchair user</strong><small data-i18n="wheelchairHint">Prioritise step-free stops</small></span><span class="option-check">✓</span>
+            </button>
+            <button type="button" class="access-option" data-access="blind" aria-pressed="false">
+              <span class="access-icon" aria-hidden="true">◉</span><span><strong data-i18n="blind">Blind / low vision</strong><small data-i18n="blindHint">Spoken status and guidance</small></span><span class="option-check">✓</span>
+            </button>
+            <button type="button" class="access-option" data-access="deaf" aria-pressed="false">
+              <span class="access-icon" aria-hidden="true">▣</span><span><strong data-i18n="deaf">Deaf / hard of hearing</strong><small data-i18n="deafHint">Visual status messages</small></span><span class="option-check">✓</span>
+            </button>
+            <button type="button" class="access-option" data-access="nonspeaking" aria-pressed="false">
+              <span class="access-icon" aria-hidden="true">▤</span><span><strong data-i18n="nonspeaking">Non-speaking</strong><small data-i18n="nonspeakingHint">Choose a destination or quick note</small></span><span class="option-check">✓</span>
+            </button>
+          </div>
+          <div class="quick-notes" id="quick-notes">
+            <p class="small-label" data-i18n="quickNote">Quick note for the attendant</p>
+            <div class="note-buttons">
+              <button type="button" class="note-chip" data-note="ramp" data-i18n="needRamp">I need the ramp</button>
+              <button type="button" class="note-chip" data-note="wait" data-i18n="pleaseWait">Please wait</button>
+              <button type="button" class="note-chip" data-note="ready" data-i18n="ready">I am ready</button>
+            </div>
+            <p class="note-result" id="note-result" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel vehicle-panel" aria-labelledby="vehicle-heading">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow" data-i18n="vehicle">VEHICLE</p>
+              <h2 id="vehicle-heading" data-i18n="liveStatus">Live status</h2>
+            </div>
+            <span class="live-pill"><span class="status-dot"></span><span data-i18n="live">LIVE</span></span>
+          </div>
+          <div class="sensor-grid">
+            <div class="sensor-card"><span class="sensor-icon">↟</span><span class="sensor-label" data-i18n="frontSensor">Front sensor</span><strong id="front-reading">— <small>cm</small></strong></div>
+            <div class="sensor-card"><span class="sensor-icon">↡</span><span class="sensor-label" data-i18n="rearSensor">Rear sensor</span><strong id="rear-reading">— <small>cm</small></strong></div>
+          </div>
+          <div class="vehicle-meta"><span data-i18n="position">Estimated position</span><strong id="position-value">Bay 1</strong></div>
+          <div class="vehicle-meta"><span data-i18n="controller">Controller</span><strong id="controller-value">—</strong></div>
+          <p class="tiny muted" data-i18n="sensorNote">Sensor readings appear after the vehicle reports them.</p>
+        </section>
+      </aside>
+
+      <section class="content-column">
+        <section class="panel map-panel" aria-labelledby="map-heading">
+          <div class="section-heading map-heading-row">
+            <div>
+              <p class="eyebrow" data-i18n="routeView">ROUTE VIEW</p>
+              <h2 id="map-heading" data-i18n="campusRoute">Prototype route map</h2>
+              <p class="muted small" data-i18n="mapSubheading">Select a destination to preview the route.</p>
+            </div>
+            <span class="route-badge" id="route-badge" data-i18n="noDestination">No destination</span>
+          </div>
+          <div class="map-wrap">
+            <svg id="route-map" viewBox="0 0 560 300" role="img" aria-label="Six-stop route map" data-i18n-aria="ariaMap"></svg>
+          </div>
+          <div class="map-legend">
+            <span><i class="legend-dot start"></i><span data-i18n="startPoint">Start</span></span>
+            <span><i class="legend-dot selected"></i><span data-i18n="destinationPoint">Destination</span></span>
+            <span><i class="legend-line"></i><span data-i18n="plannedRoute">Planned route</span></span>
+          </div>
+          <div class="map-footnote" data-i18n="mapDisclaimer">Illustrative test layout. Replace the six stop labels and spacing with your actual test course.</div>
+        </section>
+
+        <section class="panel destination-panel" aria-labelledby="destination-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="passenger">PASSENGER</p>
+              <h2 id="destination-heading" data-i18n="chooseDestination">Where would you like to go?</h2>
+            </div>
+            <span class="step-number">01</span>
+          </div>
+          <div class="input-mode-row">
+            <label for="destination-input" class="field-label" data-i18n="typeDestination">Type a destination</label>
+            <div class="destination-input-row">
+              <input id="destination-input" type="text" autocomplete="off" placeholder="For example: Clinic or Bay 2" aria-describedby="destination-help">
+              <button type="button" class="button button-primary" id="text-search" data-i18n="find">Find</button>
+            </div>
+            <p class="field-help" id="destination-help" data-i18n="textHelp">You can enter a stop name or Bay 1–6.</p>
+          </div>
+          <div class="method-row">
+            <button type="button" class="button button-outline voice-button" id="voice-input"><span aria-hidden="true">🎙</span><span data-i18n="voiceInput">Use voice</span></button>
+            <span class="muted small" id="voice-status" aria-live="polite" data-i18n="voiceOptional">Voice is optional; buttons and text always work.</span>
+          </div>
+          <div class="destination-divider"><span data-i18n="orChoose">OR CHOOSE A STOP</span></div>
+          <div class="destination-grid" id="destination-grid" aria-label="Choose a destination" data-i18n-aria="ariaDestinations"></div>
+          <div class="selected-destination" id="selected-destination" aria-live="polite">
+            <div><span class="selected-label" data-i18n="selectedDestination">SELECTED DESTINATION</span><strong id="selected-name" data-i18n="noneSelected">None selected</strong></div>
+            <span class="selected-number" id="selected-number">—</span>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button-primary action-main" id="send-ride" disabled><span data-i18n="sendCar">Send the vehicle</span><span aria-hidden="true">→</span></button>
+            <button type="button" class="button button-outline" id="preview-ride" disabled data-i18n="preview">Preview route</button>
+          </div>
+          <p class="action-hint" id="action-hint" aria-live="polite" data-i18n="selectFirst">Choose a stop first.</p>
+        </section>
+      </section>
+    </div>
+
+    <section class="panel ride-panel" aria-labelledby="ride-heading">
+      <div class="ride-main">
+        <div class="ride-state-icon" aria-hidden="true">↗</div>
+        <div>
+          <p class="eyebrow" data-i18n="rideStatus">RIDE STATUS</p>
+          <h2 id="ride-heading" data-i18n="readyTitle">Ready for a destination</h2>
+          <p class="muted" id="ride-message" aria-live="polite" data-i18n="readyMessage">Choose a stop, then connect the vehicle to send a route.</p>
+        </div>
+      </div>
+      <div class="ride-actions">
+        <button type="button" class="button button-danger" id="stop-car" disabled><span aria-hidden="true">■</span> <span data-i18n="emergencyStop">STOP NOW</span></button>
+        <button type="button" class="button button-outline" id="new-ride" data-i18n="newRequest">New request</button>
+      </div>
+    </section>
+
+    <section class="panel emergency-panel" aria-labelledby="emergency-heading">
+      <div class="emergency-copy">
+        <p class="eyebrow" data-i18n="emergencyEyebrow">EMERGENCY SUPPORT · UAE</p>
+        <h2 id="emergency-heading" data-i18n="emergencyTitle">Emergency contacts</h2>
+        <p class="muted small" data-i18n="emergencyHint">For a genuine emergency, use your phone to contact the appropriate service. MASAR cannot call automatically or share your location.</p>
+      </div>
+      <div class="emergency-actions">
+        <a class="emergency-call police-call" href="tel:999" data-emergency-call="999"><span aria-hidden="true">✚</span><span><strong data-i18n="policeCall">Police</strong><small>999</small></span></a>
+        <a class="emergency-call ambulance-call" href="tel:998" data-emergency-call="998"><span aria-hidden="true">✚</span><span><strong data-i18n="ambulanceCall">Ambulance</strong><small>998</small></span></a>
+        <a class="emergency-call fire-call" href="tel:997" data-emergency-call="997"><span aria-hidden="true">✚</span><span><strong data-i18n="fireCall">Fire / Civil Defence</strong><small>997</small></span></a>
+      </div>
+      <p class="tiny muted emergency-footnote"><span data-i18n="emergencySource">UAE numbers verified against the official government portal.</span> <a href="https://u.ae/en/information-and-services/justice-safety-and-the-law/handling-emergencies" target="_blank" rel="noopener noreferrer" data-i18n="emergencyLearnMore">Details</a></p>
+    </section>
+
+    <details class="panel developer-panel" id="developer-panel">
+      <summary><span data-i18n="developerTools">Developer tools &amp; connection log</span><span class="summary-help" data-i18n="developerHint">For setup and supervised testing</span></summary>
+      <div class="developer-content">
+        <div class="developer-column">
+          <h3 data-i18n="manualControls">Manual motor test</h3>
+          <p class="small muted" data-i18n="manualHint">Hold a direction briefly. Release to stop. Test with the wheels raised and the area clear.</p>
+          <div class="jog-pad" dir="ltr">
+            <span></span><button type="button" class="jog-button" data-jog="F" aria-label="Forward">↑</button><span></span>
+            <button type="button" class="jog-button" data-jog="L" aria-label="Left">←</button><button type="button" class="jog-button stop-jog" data-jog="S" aria-label="Stop">■</button><button type="button" class="jog-button" data-jog="R" aria-label="Right">→</button>
+            <span></span><button type="button" class="jog-button" data-jog="B" aria-label="Backward">↓</button><span></span>
+          </div>
+          <div class="dev-buttons">
+            <button type="button" class="button button-outline" id="status-request" data-i18n="refreshStatus">Refresh status</button>
+            <button type="button" class="button button-outline" id="reset-pose" data-i18n="setStart">Set logical start to Bay 1</button>
+            <button type="button" class="button button-outline" id="clear-blocked" data-i18n="clearBlocked">Clear blocked paths</button>
+          </div>
+          <p class="tiny warning-text" data-i18n="resetWarning">Only use Set Start after physically placing the stopped vehicle at Bay 1.</p>
+        </div>
+        <div class="developer-column log-column">
+          <div class="log-heading"><h3 data-i18n="connectionLog">Connection log</h3><div><button type="button" class="text-button" id="export-log" data-i18n="exportLog">Export</button><button type="button" class="text-button" id="clear-log" data-i18n="clearLog">Clear</button></div></div>
+          <ol class="log-list" id="log-list" aria-live="polite"><li class="log-empty" data-i18n="logEmpty">No messages yet.</li></ol>
+        </div>
+      </div>
+    </details>
+
+    <footer class="page-footer">
+      <span>MASAR · <span data-i18n="footerCaption">Assistive mobility prototype</span></span>
+      <span data-i18n="prototypeNotice">Prototype only — not a certified autonomous or public transport system.</span>
+    </footer>
+  </main>
+  <script src="core.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
