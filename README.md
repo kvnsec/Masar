@@ -1,8 +1,6 @@
 # MASAR — Accessible Mobility Prototype
-
-[![CI](https://github.com/OWNER/MASAR/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/MASAR/actions/workflows/ci.yml)
-<!-- Replace OWNER with your GitHub username or organisation. -->
 ![License: MIT](https://img.shields.io/badge/license-MIT-176b63)
+
 ![Prototype](https://img.shields.io/badge/status-supervised%20prototype-d7a75b)
 
 **MASAR (مسار)** means “path” or “route” in Arabic. The project also uses the creative acronym **Mobility Access, Smart Assistance & Routing**.
